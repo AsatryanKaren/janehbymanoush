@@ -1,38 +1,23 @@
 import { useState, useEffect, useCallback } from "react";
-import {
-  Typography,
-  Flex,
-  App,
-  Upload,
-  Card,
-  Tag,
-  Button,
-  Skeleton,
-  type UploadProps,
-} from "antd";
-import { UploadOutlined, ReloadOutlined } from "@ant-design/icons";
+import { Flex, App, Button } from "antd";
+import { ReloadOutlined } from "@ant-design/icons";
 import { adminBannerContentApi } from "src/api/adminBannerContent";
 import { getBannerContent } from "src/api/bannerContent";
-import type { BannerContent } from "src/types/banner";
-import BannerContentMedia from "src/components/BannerContentMedia";
+import type { BannerContent, BannerTarget } from "src/types/banner";
+import AdminBannerSlot from "src/components/AdminBannerSlot";
 import styles from "./styles.module.css";
-
-const { Text } = Typography;
 
 const AdminBannerContentPage: React.FC = () => {
   const { message } = App.useApp();
-  const [lastResult, setLastResult] = useState<BannerContent | null>(null);
-  const [uploading, setUploading] = useState(false);
   const [live, setLive] = useState<BannerContent | null>(null);
   const [liveLoading, setLiveLoading] = useState(true);
+  const [uploadingTarget, setUploadingTarget] = useState<BannerTarget | null>(null);
+  const [removingMobile, setRemovingMobile] = useState(false);
 
   const refreshLive = useCallback(() => {
     setLiveLoading(true);
     return getBannerContent()
-      .then((res) => {
-        if (res?.url?.trim()) setLive(res);
-        else setLive(null);
-      })
+      .then((res) => setLive(res ?? null))
       .catch(() => setLive(null))
       .finally(() => {
         setLiveLoading(false);
@@ -43,38 +28,47 @@ const AdminBannerContentPage: React.FC = () => {
     void refreshLive();
   }, [refreshLive]);
 
-  const customRequest: UploadProps["customRequest"] = (options) => {
-    const { file, onSuccess, onError } = options;
-    const raw = file as File | { originFileObj?: File };
-    const blob =
-      raw instanceof File ? raw : raw.originFileObj instanceof File ?
-        raw.originFileObj
-      : null;
-    if (!blob) {
-      onError?.(new Error("Invalid file"));
-      return;
-    }
-    setUploading(true);
-    adminBannerContentApi
-      .upload(blob)
+  const upload = (target: BannerTarget) => (file: File) => {
+    setUploadingTarget(target);
+    return adminBannerContentApi
+      .upload(file, target)
       .then((res) => {
-        setLastResult(res);
-        onSuccess?.(res);
-        void message.success("Banner media uploaded");
-        void refreshLive();
+        setLive(res);
+        void message.success(
+          target === "mobile" ? "Mobile banner uploaded" : "Banner media uploaded",
+        );
       })
-      .catch(() => {
-        onError?.(new Error("Upload failed"));
+      .catch((err: unknown) => {
         void message.error("Upload failed");
+        throw err;
       })
       .finally(() => {
-        setUploading(false);
+        setUploadingTarget(null);
       });
   };
 
+  const removeMobile = () => {
+    setRemovingMobile(true);
+    return adminBannerContentApi
+      .removeMobile()
+      .then((res) => {
+        setLive(res);
+        void message.success("Mobile banner removed");
+      })
+      .catch(() => {
+        void message.error("Could not remove mobile banner");
+      })
+      .finally(() => {
+        setRemovingMobile(false);
+      });
+  };
+
+  const desktopUrl = live?.url?.trim();
+  const mobileUrl = live?.mobileUrl?.trim();
+
   return (
     <Flex vertical gap="large" className={styles.root}>
-      <Card size="small">
+      <Flex>
         <Button
           type="text"
           icon={<ReloadOutlined />}
@@ -83,68 +77,31 @@ const AdminBannerContentPage: React.FC = () => {
         >
           Refresh
         </Button>
-        <div className={styles.previewBlock}>
-          {liveLoading ?
-            <Skeleton active paragraph={{ rows: 2 }} />
-          : live?.url?.trim() ?
-            <Flex vertical gap="small">
-              <Flex align="center" gap="small" wrap="wrap">
-                <Tag color={live.isVideo ? "blue" : "green"}>
-                  {live.isVideo ? "Video" : "Image"}
-                </Tag>
-              </Flex>
-              <div className={styles.previewFrame}>
-                <BannerContentMedia
-                  url={live.url}
-                  isVideo={live.isVideo}
-                  showVideoControls
-                />
-              </div>
-              <Text
-                copyable={{ text: live.url, tooltips: ["Copy URL", "Copied"] }}
-                className={styles.urlLink}
-              >
-                Copy public banner URL
-              </Text>
-            </Flex>
-          : <Text type="secondary">
-              No banner URL from GET /v1/banner-content.
-            </Text>
-          }
-        </div>
-      </Card>
+      </Flex>
 
-      <Upload
-        accept="image/*,video/*"
-        maxCount={1}
-        showUploadList={false}
-        customRequest={customRequest}
-        disabled={uploading}
-      >
-        <Button icon={<UploadOutlined />} loading={uploading}>
-          Select image or video
-        </Button>
-      </Upload>
-      {lastResult && (
-        <Card size="small">
-          <Flex vertical gap="small">
-            <Flex align="center" gap="small" wrap="wrap">
-              <Tag color={lastResult.isVideo ? "blue" : "green"}>
-                {lastResult.isVideo ? "Video" : "Image"}
-              </Tag>
-            </Flex>
-            <Text
-              copyable={{
-                text: lastResult.url,
-                tooltips: ["Copy URL", "Copied"],
-              }}
-              className={styles.urlLink}
-            >
-              Copy uploaded URL
-            </Text>
-          </Flex>
-        </Card>
-      )}
+      <AdminBannerSlot
+        title="Desktop banner"
+        hint="Shown on computers and tablets. Wide image or video works best, e.g. 1920×820."
+        variant="desktop"
+        media={desktopUrl ? { url: desktopUrl, isVideo: live?.isVideo === true } : null}
+        loading={liveLoading}
+        uploading={uploadingTarget === "desktop"}
+        onUpload={upload("desktop")}
+      />
+
+      <AdminBannerSlot
+        title="Mobile banner (optional)"
+        hint="Shown on phones (768px wide and below). Tall image or video works best, e.g. 1080×1350. If empty, phones show the desktop banner."
+        variant="mobile"
+        media={
+          mobileUrl ? { url: mobileUrl, isVideo: live?.mobileIsVideo === true } : null
+        }
+        loading={liveLoading}
+        uploading={uploadingTarget === "mobile"}
+        onUpload={upload("mobile")}
+        onRemove={removeMobile}
+        removing={removingMobile}
+      />
     </Flex>
   );
 };

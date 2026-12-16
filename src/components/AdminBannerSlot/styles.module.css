@@ -1,0 +1,22 @@
+.previewFrame {
+  position: relative;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1c1917;
+}
+
+.previewDesktop {
+  max-width: 40rem;
+  aspect-ratio: 21 / 9;
+}
+
+.previewMobile {
+  max-width: 16rem;
+  aspect-ratio: 4 / 5;
+}
+
+.urlLink {
+  color: #1677ff;
+  margin-bottom: 0;
+}
