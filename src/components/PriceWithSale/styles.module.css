@@ -9,7 +9,7 @@
 }
 
 .salePrice {
-  color: var(--color-sale) !important;
+  color: var(--color-sale-price) !important;
 }
 
 .oldPrice {

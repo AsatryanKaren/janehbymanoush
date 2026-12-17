@@ -10,8 +10,9 @@
   --color-accent: #966a55;
   --color-accent-muted: #966a55;
   --color-accent-light: #c29a73;
-  /* Sale price and discount badge */
-  --color-sale: #b8324a;
+  /* Sale labels and strip; sale prices use the deeper ruby */
+  --color-sale: #e2725b;
+  --color-sale-price: #b8324a;
   /* Text on dark (stone/taupe hierarchy) */
   --color-text-primary: #ffffff;
   --color-text-heading: #f5f5f4;
