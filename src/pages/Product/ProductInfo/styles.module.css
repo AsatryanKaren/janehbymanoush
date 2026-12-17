@@ -181,3 +181,20 @@
   border-color: var(--color-accent-light) !important;
   color: var(--color-text-heading) !important;
 }
+
+.saleNote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--color-text-product);
+}
+
+.saleNoteBadge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-sale);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+}

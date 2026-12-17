@@ -10,6 +10,7 @@ import {
   HomeOutlined,
   LogoutOutlined,
   TeamOutlined,
+  PercentageOutlined,
 } from "@ant-design/icons";
 import { Link, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useAdminAuth } from "src/app/providers/AdminAuthProvider";
@@ -48,6 +49,11 @@ const AdminLayout: React.FC = () => {
       label: t("admin.masters.title"),
     },
     {
+      key: ROUTES.ADMIN_SALES,
+      icon: <PercentageOutlined />,
+      label: t("admin.sales.title"),
+    },
+    {
       key: ROUTES.ADMIN_ORDERS,
       icon: <FileTextOutlined />,
       label: t("admin.orders"),
@@ -83,9 +89,12 @@ const AdminLayout: React.FC = () => {
     location.pathname === ROUTES.ADMIN_ORDERS ||
     location.pathname.startsWith("/admin/order/");
 
-  const menuSelectedKey = ordersSectionSelected ?
-    ROUTES.ADMIN_ORDERS
-  : location.pathname;
+  const salesSectionSelected = location.pathname.startsWith(ROUTES.ADMIN_SALES);
+
+  const menuSelectedKey =
+    ordersSectionSelected ? ROUTES.ADMIN_ORDERS
+    : salesSectionSelected ? ROUTES.ADMIN_SALES
+    : location.pathname;
 
   const handleMenuClick = ({ key }: { key: string }) => {
     if (key === "logout") {

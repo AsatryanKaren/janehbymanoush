@@ -37,4 +37,6 @@ export const RIGHT_NAV_ITEMS: NavItem[] = [
   { path: ROUTES.CONTACT, labelKey: "nav.contact" },
 ];
 
+export const SALE_NAV_ITEM: NavItem = { path: ROUTES.SALE, labelKey: "nav.sale" };
+
 export const ALL_NAV_ITEMS: NavItem[] = [...LEFT_NAV_ITEMS, ...RIGHT_NAV_ITEMS];

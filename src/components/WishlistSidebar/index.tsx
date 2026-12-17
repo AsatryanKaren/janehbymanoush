@@ -5,7 +5,8 @@ import { useTranslation } from "react-i18next";
 import { useCart } from "src/app/providers/CartProvider";
 import { useWishlist } from "src/app/providers/WishlistProvider";
 import { ROUTES, buildProductPath } from "src/consts/routes";
-import { formatPrice } from "src/utils/formatPrice";
+import { useSales } from "src/app/providers/SalesProvider";
+import PriceWithSale from "src/components/PriceWithSale";
 import { getProductName, getProductDescription } from "src/utils/productLocale";
 import type { WishlistItem } from "src/types/wishlist";
 import type { WishlistSidebarProps } from "./types";
@@ -13,19 +14,19 @@ import styles from "./styles.module.css";
 
 const { Text } = Typography;
 
-const DEFAULT_CURRENCY = "AMD";
-
 const WishlistSidebar: React.FC<WishlistSidebarProps> = ({ open, onClose }) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { items, removeItem } = useWishlist();
   const { addItem: addToBag, setOpenSidebar: setBagOpen } = useCart();
+  const { getProductSale } = useSales();
 
   const lang = i18n.language;
 
   /** Moves the item to the bag (quantity 1) and opens the bag. */
   const handleMoveToBag = (item: WishlistItem) => {
-    addToBag(item, 1);
+    const sale = getProductSale(item.id, item.price);
+    addToBag({ ...item, price: sale?.salePrice ?? item.price }, 1);
     removeItem(item.id);
     onClose();
     setBagOpen(true);
@@ -109,7 +110,10 @@ const WishlistSidebar: React.FC<WishlistSidebarProps> = ({ open, onClose }) => {
                   )}
                   <div className={styles.itemMeta}>
                     <span className={styles.itemPrice}>
-                      {formatPrice(item.price ?? 0, DEFAULT_CURRENCY, lang)}
+                      <PriceWithSale
+                        price={item.price ?? 0}
+                        sale={getProductSale(item.id, item.price)}
+                      />
                     </span>
                   </div>
                   <div className={styles.itemActions}>

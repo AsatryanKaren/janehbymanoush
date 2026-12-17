@@ -22,7 +22,8 @@
     "newProducts": "New products",
     "about": "About",
     "contact": "Contact",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "sale": "Sale"
   },
   "home": {
     "tagline": "Silver jewelry inspired by nature, culture, and history",
@@ -672,6 +673,53 @@
       "filterSearch": "Search",
       "applyFilters": "Apply",
       "noLogs": "No logs"
+    },
+    "sales": {
+      "title": "Sales",
+      "create": "Create sale",
+      "editTitle": "Edit sale",
+      "save": "Save sale",
+      "saved": "Sale saved",
+      "previewNotice": "Preview: sales are saved only in this browser for now, so customers don't see them yet. They will go live once the back end is ready.",
+      "empty": "No sales yet. Create one to put products on sale.",
+      "columnName": "Name",
+      "columnDiscount": "Discount",
+      "columnDates": "Dates",
+      "columnProducts": "Products",
+      "columnStatus": "Status",
+      "columnCategory": "Category",
+      "columnPrice": "Price",
+      "status": {
+        "active": "Active",
+        "scheduled": "Scheduled",
+        "ended": "Ended"
+      },
+      "endNow": "End now",
+      "endNowConfirm": "End this sale now? Prices go back to normal right away.",
+      "endedMessage": "Sale ended",
+      "deleteConfirm": "Delete this sale? Past orders keep the price they were paid.",
+      "sectionDetails": "Sale details",
+      "sectionProducts": "Products in this sale",
+      "nameEn": "Name (English)",
+      "nameHy": "Name (Armenian)",
+      "nameRu": "Name (Russian)",
+      "nameRequired": "Enter a name",
+      "discount": "Discount",
+      "percent": "Percent",
+      "amount": "Fixed amount",
+      "discountRequired": "Enter the discount",
+      "dates": "Dates",
+      "datesRequired": "Choose start and end dates",
+      "datesHint": "The sale starts and ends by itself on these days.",
+      "searchProducts": "Search products",
+      "addCategory": "Add a whole category",
+      "addCollection": "Add a whole collection",
+      "addedCount": "{{count}} products added",
+      "selectedCount": "{{count}} selected",
+      "clearSelection": "Clear selection",
+      "noProducts": "Choose at least one product",
+      "conflictTitle": "Some products are already in another sale on these dates",
+      "inOtherSale": "In: {{name}}"
     }
   },
   "footer": {
@@ -699,5 +747,11 @@
     "copyright": "© {{year}} JANEHBYMANOUSH. All rights reserved.",
     "privacy": "Privacy Policy",
     "terms": "Terms of Use"
+  },
+  "sale": {
+    "title": "Sale",
+    "kicker": "Sale",
+    "until": "Until {{date}}",
+    "oldPrice": "Old price"
   }
 }

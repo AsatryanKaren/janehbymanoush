@@ -56,6 +56,7 @@ export const ROUTES = {
   MEN: "/men",
   UNISEX: "/unisex",
   NEW: "/new",
+  SALE: "/sale",
   PRODUCT: "/products/:slug",
   CHECKOUT: "/checkout",
   /** Return URL after online payment; query `status` drives UI once wired (success, failed, cancelled). */
@@ -90,6 +91,8 @@ export const ROUTES = {
   ADMIN_BESTSELLERS: "/admin/bestsellers",
   ADMIN_LOGS: "/admin/logs",
   ADMIN_BANNER_CONTENT: "/admin/banner-content",
+  ADMIN_SALES: "/admin/sales",
+  ADMIN_SALE_NEW: "/admin/sales/new",
 } as const;
 
 export const buildAdminProductsListPath = (page: number, pageSize: number): string => {
@@ -114,6 +117,7 @@ const STOREFRONT_CATALOG_SECTION_PATHS: readonly string[] = [
   ROUTES.MEN,
   ROUTES.UNISEX,
   ROUTES.NEW,
+  ROUTES.SALE,
 ] as const;
 
 /**
@@ -183,6 +187,9 @@ export const buildAdminCategoryEditPath = (id: string): string =>
 
 export const buildAdminMasterEditPath = (id: string): string =>
   `/admin/masters/${id}/edit`;
+
+export const buildAdminSaleEditPath = (id: string): string =>
+  `/admin/sales/${id}/edit`;
 
 export const buildAdminOrderPath = (id: string): string =>
   `/admin/order/${id}`;

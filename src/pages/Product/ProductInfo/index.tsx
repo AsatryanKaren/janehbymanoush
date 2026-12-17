@@ -16,7 +16,10 @@ import { cartItemFromProduct } from "src/utils/cartItemFromProduct";
 import { isRingCategoryFromProduct } from "src/utils/isRingItem";
 import { getProductCollectionName } from "src/utils/productLocale";
 import { GENDER_I18N_KEYS, genderFromApi } from "src/types/product";
-import { formatPrice } from "src/utils/formatPrice";
+import { useSales } from "src/app/providers/SalesProvider";
+import PriceWithSale from "src/components/PriceWithSale";
+import { getSaleName } from "src/utils/sale";
+import { formatShortDate } from "src/utils/formatShortDate";
 import type { ProductInfoProps } from "./types";
 import styles from "./styles.module.css";
 
@@ -27,6 +30,8 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, name, description })
   const { addItem, setOpenSidebar } = useCart();
   const { isInWishlist, toggleItem } = useWishlist();
   const inWishlist = isInWishlist(product.id);
+  const { getProductSale } = useSales();
+  const sale = getProductSale(product.id, product.price);
   const [quantity, setQuantity] = useState(1);
   const [ringSize, setRingSize] = useState<number | null>(null);
   const [ringSizeIsCustom, setRingSizeIsCustom] = useState(false);
@@ -44,6 +49,7 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, name, description })
     addItem(
       {
         ...cartItemFromProduct(product),
+        price: sale?.salePrice ?? product.price ?? 0,
         ...(ringSize != null && { ringSize, ringSizeIsCustom }),
       },
       quantity,
@@ -60,9 +66,12 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, name, description })
         {name}
       </Title>
       <div className={styles.priceRow}>
-        <span className={styles.price}>
-          {formatPrice(product.price ?? 0, "AMD", i18n.language)}
-        </span>
+        <PriceWithSale
+          price={product.price ?? 0}
+          sale={sale}
+          size="page"
+          priceClassName={styles.price}
+        />
         {gender !== null && <Tag>{t(GENDER_I18N_KEYS[gender])}</Tag>}
         <Tag
           className={
@@ -72,6 +81,15 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, name, description })
           {isInStock ? t("product.available") : t("product.outOfStock")}
         </Tag>
       </div>
+      {sale && (
+        <div className={styles.saleNote}>
+          <span className={styles.saleNoteBadge}>−{sale.percentOff}%</span>
+          <span>
+            {getSaleName(sale.sale, i18n.language)} ·{" "}
+            {t("sale.until", { date: formatShortDate(sale.sale.endsAt) })}
+          </span>
+        </div>
+      )}
       {description !== "" && (
         <Paragraph className={styles.description} style={{ marginBottom: 0 }}>
           {description}

@@ -4,9 +4,11 @@ import AdminAuthGuard from "src/app/AdminAuthGuard";
 import AppLayout from "src/app/layout";
 import CartProvider from "src/app/providers/CartProvider";
 import WishlistProvider from "src/app/providers/WishlistProvider";
+import SalesProvider from "src/app/providers/SalesProvider";
 import AdminAuthProvider from "src/app/providers/AdminAuthProvider";
 import HomePage from "src/pages/Home";
 import CatalogPage from "src/pages/Catalog";
+import SalePage from "src/pages/Sale";
 import ProductPage from "src/pages/Product";
 import AboutPage from "src/pages/About";
 import ContactPage from "src/pages/Contact";
@@ -25,6 +27,8 @@ import AdminCategoryEditPage from "src/pages/Admin/Categories/AdminCategoryEditP
 import AdminBestsellersPage from "src/pages/Admin/Bestsellers/AdminBestsellersPage";
 import AdminLogsPage from "src/pages/Admin/Logs/AdminLogsPage";
 import AdminBannerContentPage from "src/pages/Admin/BannerContent/AdminBannerContentPage";
+import AdminSalesListPage from "src/pages/Admin/Sales/AdminSalesListPage";
+import AdminSaleEditPage from "src/pages/Admin/Sales/AdminSaleEditPage";
 import AdminMastersListPage from "src/pages/Admin/Masters/AdminMastersListPage";
 import AdminMasterEditPage from "src/pages/Admin/Masters/AdminMasterEditPage";
 import AdminCatalogProvidersLayout from "src/app/AdminCatalogProvidersLayout";
@@ -36,11 +40,13 @@ import PaymentFailedPage from "src/pages/PaymentFailed";
 export const router = createBrowserRouter([
   {
     element: (
-      <CartProvider>
-        <WishlistProvider>
-          <AppLayout />
-        </WishlistProvider>
-      </CartProvider>
+      <SalesProvider>
+        <CartProvider>
+          <WishlistProvider>
+            <AppLayout />
+          </WishlistProvider>
+        </CartProvider>
+      </SalesProvider>
     ),
     children: [
       { path: ROUTES.HOME, element: <HomePage /> },
@@ -49,6 +55,7 @@ export const router = createBrowserRouter([
       { path: ROUTES.MEN, element: <CatalogPage /> },
       { path: ROUTES.UNISEX, element: <CatalogPage /> },
       { path: ROUTES.NEW, element: <CatalogPage /> },
+      { path: ROUTES.SALE, element: <SalePage /> },
       { path: ROUTES.PRODUCT, element: <ProductPage /> },
       { path: ROUTES.CHECKOUT, element: <CheckoutPage /> },
       { path: ROUTES.PAYMENT_STATUS, element: <PaymentStatusPage /> },
@@ -106,6 +113,9 @@ export const router = createBrowserRouter([
                 path: "categories/:id/edit",
                 element: <AdminCategoryEditPage />,
               },
+              { path: "sales", element: <AdminSalesListPage /> },
+              { path: "sales/new", element: <AdminSaleEditPage /> },
+              { path: "sales/:id/edit", element: <AdminSaleEditPage /> },
               { path: "masters", element: <AdminMastersListPage /> },
               { path: "masters/new", element: <AdminMasterEditPage /> },
               { path: "masters/:id/edit", element: <AdminMasterEditPage /> },

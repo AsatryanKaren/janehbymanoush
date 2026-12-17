@@ -7,10 +7,12 @@ import { LANGUAGES } from "src/i18n";
 import { LOGO_IMAGE } from "src/consts/assets";
 import { useCart } from "src/app/providers/CartProvider";
 import { useWishlist } from "src/app/providers/WishlistProvider";
+import { useSales } from "src/app/providers/SalesProvider";
 import {
   LEFT_NAV_ITEMS,
   RIGHT_NAV_ITEMS,
   ALL_NAV_ITEMS,
+  SALE_NAV_ITEM,
   ROUTES_WITHOUT_CONTENT_PADDING_TOP,
   ROUTES_WITH_REDUCED_CONTENT_PADDING_TOP_MOBILE,
 } from "./consts";
@@ -35,6 +37,10 @@ const AppLayout: React.FC = () => {
     openSidebar: wishlistOpen,
     setOpenSidebar: setWishlistOpen,
   } = useWishlist();
+  const { hasActiveSale } = useSales();
+  /** "Sale" shows in the menu only while a sale is running. */
+  const rightNavItems = hasActiveSale ? [SALE_NAV_ITEM, ...RIGHT_NAV_ITEMS] : RIGHT_NAV_ITEMS;
+  const allNavItems = hasActiveSale ? [...ALL_NAV_ITEMS, SALE_NAV_ITEM] : ALL_NAV_ITEMS;
 
   const overlayOpen = drawerOpen || openSidebar || wishlistOpen;
   useEffect(() => {
@@ -85,6 +91,7 @@ const AppLayout: React.FC = () => {
       p === ROUTES.MEN ||
       p === ROUTES.UNISEX ||
       p === ROUTES.NEW ||
+      p === ROUTES.SALE ||
       p.startsWith(ROUTES.CATALOG + "/")
     );
   }, [location.pathname]);
@@ -116,7 +123,7 @@ const AppLayout: React.FC = () => {
       <ScrollToTop />
       <Header
         leftItems={LEFT_NAV_ITEMS}
-        rightItems={RIGHT_NAV_ITEMS}
+        rightItems={rightNavItems}
         langMenuItems={langMenuItems}
         currentLangLabel={currentLangLabel}
         isActive={isActive}
@@ -136,7 +143,7 @@ const AppLayout: React.FC = () => {
       <MobileDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        items={ALL_NAV_ITEMS}
+        items={allNavItems}
         isActive={isActive}
         t={t}
         onNavClick={handleNavClick}

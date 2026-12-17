@@ -1,0 +1,24 @@
+.root,
+.rootPage {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 2px;
+  min-width: 0;
+}
+
+.salePrice {
+  color: var(--color-sale) !important;
+}
+
+.oldPrice {
+  color: var(--color-text-body);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-decoration-thickness: 1px;
+}
+
+.rootPage .oldPrice {
+  font-size: 1rem;
+}

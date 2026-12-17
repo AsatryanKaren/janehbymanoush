@@ -3,7 +3,7 @@ import { HeartFilled, HeartOutlined, ShoppingOutlined } from "@ant-design/icons"
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { buildProductPath, buildProductPathWithCatalogReturn } from "src/consts/routes";
-import { formatPrice } from "src/utils/formatPrice";
+import PriceWithSale from "src/components/PriceWithSale";
 import {
   getProductName,
   getProductCategoryName,
@@ -11,14 +11,13 @@ import {
 } from "src/utils/productLocale";
 import { useCart } from "src/app/providers/CartProvider";
 import { useWishlist } from "src/app/providers/WishlistProvider";
+import { useSales } from "src/app/providers/SalesProvider";
 import { cartItemFromProduct } from "src/utils/cartItemFromProduct";
 import type { ProductCardProps } from "./types";
 import { CATEGORY_KEY_MAP } from "./consts";
 import styles from "./styles.module.css";
 
 const { Text } = Typography;
-
-const DEFAULT_CURRENCY = "AMD";
 
 const ProductCard: React.FC<ProductCardProps> = ({
   product,
@@ -28,6 +27,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const { t, i18n } = useTranslation();
   const { addItem, setOpenSidebar } = useCart();
   const { isInWishlist, toggleItem } = useWishlist();
+  const { getProductSale } = useSales();
+  const sale = getProductSale(product.id, product.price);
+  const price = product.price ?? 0;
   const coverImage = product.mainImageUrl ?? "/placeholder.jpg";
   const category = product.category ?? "";
   const categoryKey =
@@ -51,7 +53,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
     e.preventDefault();
     e.stopPropagation();
     if (!isAvailable) return;
-    addItem(cartItemFromProduct(product));
+    addItem({ ...cartItemFromProduct(product), price: sale?.salePrice ?? price });
     setOpenSidebar(true);
   };
 
@@ -76,6 +78,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
               src={encodeURI(coverImage)}
               loading="lazy"
             />
+            {sale && (
+              <span className={styles.saleBadge}>−{sale.percentOff}%</span>
+            )}
             <Button
               type="text"
               shape="circle"
@@ -98,7 +103,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
             </Text>
             <div className={styles.priceRow}>
               <Text strong className={styles.price}>
-                {formatPrice(product.price ?? 0, DEFAULT_CURRENCY, i18n.language)}
+                <PriceWithSale price={price} sale={sale} />
               </Text>
               {isAvailable && (
                 <Button
@@ -127,7 +132,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
             </div>
             <div className={styles.priceRow}>
               <Text strong className={styles.price}>
-                {formatPrice(product.price ?? 0, DEFAULT_CURRENCY, i18n.language)}
+                <PriceWithSale price={price} sale={sale} />
               </Text>
               <div className={styles.priceActions}>
                 {product.isActive === false && (
