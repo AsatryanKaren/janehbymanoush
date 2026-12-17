@@ -161,7 +161,7 @@
 }
 
 .langButton:hover,
-.langButton:focus,
+.langButton:focus-visible,
 .langButton:active {
   color: var(--color-text-body) !important;
 }
@@ -179,13 +179,13 @@
 }
 
 .menuButton:hover,
-.menuButton:focus,
+.menuButton:focus-visible,
 .menuButton:active {
   color: var(--color-text-body) !important;
 }
 
 .header :global(.ant-btn-text:hover),
-.header :global(.ant-btn-text:focus),
+.header :global(.ant-btn-text:focus-visible),
 .header :global(.ant-btn-text:active) {
   color: var(--color-text-body) !important;
   background: transparent !important;
