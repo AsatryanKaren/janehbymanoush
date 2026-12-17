@@ -484,6 +484,7 @@
     "title": "Զեղչեր",
     "kicker": "Զեղչ",
     "until": "Մինչև {{date}}",
-    "oldPrice": "Հին գին"
+    "oldPrice": "Հին գին",
+    "shopNow": "Դիտել"
   }
 }

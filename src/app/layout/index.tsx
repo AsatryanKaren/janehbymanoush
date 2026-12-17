@@ -22,6 +22,7 @@ import MobileDrawer from "./MobileDrawer";
 import CartSidebar from "src/components/CartSidebar";
 import WishlistSidebar from "src/components/WishlistSidebar";
 import Footer from "src/components/Footer";
+import SaleStrip from "src/components/SaleStrip";
 import styles from "./styles.module.css";
 
 const { Content } = Layout;
@@ -121,6 +122,7 @@ const AppLayout: React.FC = () => {
   return (
     <Layout>
       <ScrollToTop />
+      <SaleStrip />
       <Header
         leftItems={LEFT_NAV_ITEMS}
         rightItems={rightNavItems}
