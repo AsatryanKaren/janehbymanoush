@@ -9,6 +9,12 @@ import {
   SALES_PREVIEW_STORAGE_KEY,
 } from "src/types/sale";
 import { isSaleActive } from "src/utils/sale";
+import { productsApi } from "src/api/products";
+
+const DEMO_SALE_DAYS_BEFORE = 1;
+const DEMO_SALE_DAYS_AFTER = 19;
+const DEMO_SALE_PRODUCT_COUNT = 3;
+const DAY_MS = 86_400_000;
 
 const read = (): Sale[] => {
   try {
@@ -57,7 +63,36 @@ export const adminSalesApi = {
   },
 };
 
+/**
+ * Preview: the first time a browser opens the site, add one demo sale so the
+ * look can be checked without creating one. Deleting it in admin keeps it gone.
+ */
+const ensureDemoSale = async (): Promise<void> => {
+  if (localStorage.getItem(SALES_PREVIEW_STORAGE_KEY) !== null) return;
+  const res = await productsApi.getAll({ PageSize: "6" });
+  const ids = (res.items ?? []).slice(0, DEMO_SALE_PRODUCT_COUNT).map((p) => p.id);
+  if (localStorage.getItem(SALES_PREVIEW_STORAGE_KEY) !== null || ids.length === 0) return;
+  const now = Date.now();
+  write([
+    {
+      id: "demo-sale",
+      nameEn: "New Year Sale",
+      nameHy: "Ամանորյա զեղչեր",
+      nameRu: "Новогодняя распродажа",
+      discountType: "percent",
+      discountValue: 20,
+      startsAt: new Date(now - DEMO_SALE_DAYS_BEFORE * DAY_MS).toISOString(),
+      endsAt: new Date(now + DEMO_SALE_DAYS_AFTER * DAY_MS).toISOString(),
+      productIds: ids,
+      createdAt: new Date(now).toISOString(),
+    },
+  ]);
+};
+
 export const salesApi = {
   /** Public: sales running right now. */
-  getActive: async (): Promise<Sale[]> => read().filter((s) => isSaleActive(s)),
+  getActive: async (): Promise<Sale[]> => {
+    await ensureDemoSale().catch(() => undefined);
+    return read().filter((s) => isSaleActive(s));
+  },
 };
