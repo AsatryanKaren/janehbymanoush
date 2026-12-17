@@ -131,7 +131,7 @@
     "ringSizeIncrease": "Increase size",
     "ringSizeChip": "Size {{size}}",
     "ringSizeClear": "Clear ring size",
-    "addToCart": "Add to Wishlist",
+    "addToCart": "Add to bag",
     "unavailable": "Unavailable",
     "categoryEarrings": "Earrings",
     "categoryNecklaces": "Necklaces",
@@ -333,17 +333,24 @@
     "bullet4": "Please present the gift card in-store when making a purchase."
   },
   "cart": {
-    "title": "My Wishlist",
-    "empty": "Your Wishlist is empty.",
+    "title": "My Bag",
+    "empty": "Your bag is empty.",
     "continueShopping": "Continue browsing",
-    "addToCart": "Add to Wishlist",
-    "added": "Added to your Wishlist",
+    "addToCart": "Add to bag",
+    "added": "Added to your bag",
     "remove": "Remove item",
     "total": "Total",
     "checkout": "Checkout",
     "chooseRingSize": "Choose ring size",
     "ringSizeSelected": "Size {{size}}",
     "hideRingSize": "Hide"
+  },
+  "wishlist": {
+    "title": "My Wishlist",
+    "empty": "Your wishlist is empty.",
+    "add": "Add to wishlist",
+    "remove": "Remove from wishlist",
+    "moveToBag": "Move to bag"
   },
   "checkout": {
     "title": "Checkout",

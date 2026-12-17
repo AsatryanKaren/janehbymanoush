@@ -1,5 +1,10 @@
 import { Layout, Button, Dropdown, Flex, Badge } from "antd";
-import { MenuOutlined, GlobalOutlined, HeartOutlined } from "@ant-design/icons";
+import {
+  MenuOutlined,
+  GlobalOutlined,
+  HeartOutlined,
+  ShoppingOutlined,
+} from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import type { HeaderProps } from "./types";
 import styles from "./styles.module.css";
@@ -20,14 +25,13 @@ const Header: React.FC<HeaderProps> = ({
   homePath,
   cartCount = 0,
   onOpenCart,
+  wishlistCount = 0,
+  onOpenWishlist,
 }) => {
   const contactItem = rightItems[rightItems.length - 1];
   const rightLinks = rightItems.slice(0, -1);
 
-  const NavLink: React.FC<{ path: string; labelKey: string }> = ({
-    path,
-    labelKey,
-  }) => (
+  const NavLink: React.FC<{ path: string; labelKey: string }> = ({ path, labelKey }) => (
     <Link
       to={path}
       className={isActive(path) ? styles.navLinkActive : styles.navLink}
@@ -55,11 +59,22 @@ const Header: React.FC<HeaderProps> = ({
           {contactItem && (
             <NavLink path={contactItem.path} labelKey={contactItem.labelKey} />
           )}
+          {onOpenWishlist && (
+            <Badge count={wishlistCount} size="small" offset={[-2, 2]}>
+              <Button
+                type="text"
+                icon={<HeartOutlined />}
+                className={styles.langButton}
+                onClick={onOpenWishlist}
+                aria-label={t("wishlist.title")}
+              />
+            </Badge>
+          )}
           {onOpenCart && (
             <Badge count={cartCount} size="small" offset={[-2, 2]}>
               <Button
                 type="text"
-                icon={<HeartOutlined />}
+                icon={<ShoppingOutlined />}
                 className={styles.langButton}
                 onClick={onOpenCart}
                 aria-label={t("cart.title")}
@@ -71,9 +86,7 @@ const Header: React.FC<HeaderProps> = ({
             className={styles.headerLangWrap}
             menu={{ items: langMenuItems, onClick: onLanguageChange }}
             placement="bottomRight"
-            popupRender={(menu) => (
-              <div className={styles.dropdownOverlay}>{menu}</div>
-            )}
+            popupRender={(menu) => <div className={styles.dropdownOverlay}>{menu}</div>}
           >
             <Button
               type="text"

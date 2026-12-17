@@ -131,7 +131,7 @@
     "ringSizeIncrease": "Увеличить размер",
     "ringSizeChip": "Размер {{size}}",
     "ringSizeClear": "Сбросить размер",
-    "addToCart": "В избранное",
+    "addToCart": "В корзину",
     "unavailable": "Недоступно",
     "categoryEarrings": "Серьги",
     "categoryNecklaces": "Ожерелья",
@@ -332,17 +332,24 @@
     "bullet4": "При покупке необходимо предъявить подарочную карту в магазине."
   },
   "cart": {
-    "title": "Избранное",
-    "empty": "Пока нет понравившихся товаров.",
+    "title": "Моя корзина",
+    "empty": "Ваша корзина пуста.",
     "continueShopping": "Продолжить просмотр",
-    "addToCart": "В избранное",
-    "added": "Добавлено в избранное",
+    "addToCart": "В корзину",
+    "added": "Добавлено в корзину",
     "remove": "Удалить",
     "total": "Итого",
     "checkout": "Оформить заказ",
     "chooseRingSize": "Выбрать размер кольца",
     "ringSizeSelected": "Размер {{size}}",
     "hideRingSize": "Скрыть"
+  },
+  "wishlist": {
+    "title": "Избранное",
+    "empty": "Пока нет понравившихся товаров.",
+    "add": "В избранное",
+    "remove": "Удалить из избранного",
+    "moveToBag": "Переместить в корзину"
   },
   "checkout": {
     "title": "Оформление заказа",

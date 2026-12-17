@@ -4,11 +4,14 @@ import {
   MinusOutlined,
   PlusOutlined,
   SafetyCertificateOutlined,
+  HeartFilled,
   HeartOutlined,
+  ShoppingOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import RingSizeSelector from "src/components/RingSizeSelector";
 import { useCart } from "src/app/providers/CartProvider";
+import { useWishlist } from "src/app/providers/WishlistProvider";
 import { cartItemFromProduct } from "src/utils/cartItemFromProduct";
 import { isRingCategoryFromProduct } from "src/utils/isRingItem";
 import { getProductCollectionName } from "src/utils/productLocale";
@@ -19,13 +22,11 @@ import styles from "./styles.module.css";
 
 const { Title, Paragraph } = Typography;
 
-const ProductInfo: React.FC<ProductInfoProps> = ({
-  product,
-  name,
-  description,
-}) => {
+const ProductInfo: React.FC<ProductInfoProps> = ({ product, name, description }) => {
   const { t, i18n } = useTranslation();
   const { addItem, setOpenSidebar } = useCart();
+  const { isInWishlist, toggleItem } = useWishlist();
+  const inWishlist = isInWishlist(product.id);
   const [quantity, setQuantity] = useState(1);
   const [ringSize, setRingSize] = useState<number | null>(null);
   const [ringSizeIsCustom, setRingSizeIsCustom] = useState(false);
@@ -53,9 +54,7 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
   return (
     <div className={styles.wrapper}>
       {collectionLabel !== "" && (
-        <div className={styles.collectionLabel}>
-          «{collectionLabel}»
-        </div>
+        <div className={styles.collectionLabel}>«{collectionLabel}»</div>
       )}
       <Title level={2} className={styles.productTitle} style={{ margin: 0 }}>
         {name}
@@ -64,9 +63,7 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
         <span className={styles.price}>
           {formatPrice(product.price ?? 0, "AMD", i18n.language)}
         </span>
-        {gender !== null && (
-          <Tag>{t(GENDER_I18N_KEYS[gender])}</Tag>
-        )}
+        {gender !== null && <Tag>{t(GENDER_I18N_KEYS[gender])}</Tag>}
         <Tag
           className={
             isInStock ? styles.availabilityTag : styles.availabilityTagOutOfStock
@@ -121,7 +118,7 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
         <Button
           type="primary"
           size="large"
-          icon={<HeartOutlined />}
+          icon={<ShoppingOutlined />}
           disabled={!isAvailable}
           block
           className={styles.orderButton}
@@ -129,6 +126,14 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
         >
           {isAvailable ? t("product.addToCart") : t("product.unavailable")}
         </Button>
+        <Button
+          size="large"
+          icon={inWishlist ? <HeartFilled /> : <HeartOutlined />}
+          className={inWishlist ? styles.wishlistButtonActive : styles.wishlistButton}
+          onClick={() => toggleItem(cartItemFromProduct(product))}
+          aria-pressed={inWishlist}
+          aria-label={inWishlist ? t("wishlist.remove") : t("wishlist.add")}
+        />
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { ROUTES } from "src/consts/routes";
 import { LANGUAGES } from "src/i18n";
 import { LOGO_IMAGE } from "src/consts/assets";
 import { useCart } from "src/app/providers/CartProvider";
+import { useWishlist } from "src/app/providers/WishlistProvider";
 import {
   LEFT_NAV_ITEMS,
   RIGHT_NAV_ITEMS,
@@ -17,6 +18,7 @@ import ScrollToTop from "src/app/ScrollToTop";
 import Header from "./Header";
 import MobileDrawer from "./MobileDrawer";
 import CartSidebar from "src/components/CartSidebar";
+import WishlistSidebar from "src/components/WishlistSidebar";
 import Footer from "src/components/Footer";
 import styles from "./styles.module.css";
 
@@ -28,8 +30,13 @@ const AppLayout: React.FC = () => {
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { totalCount, openSidebar, setOpenSidebar } = useCart();
+  const {
+    totalCount: wishlistCount,
+    openSidebar: wishlistOpen,
+    setOpenSidebar: setWishlistOpen,
+  } = useWishlist();
 
-  const overlayOpen = drawerOpen || openSidebar;
+  const overlayOpen = drawerOpen || openSidebar || wishlistOpen;
   useEffect(() => {
     if (!overlayOpen) {
       return;
@@ -58,8 +65,7 @@ const AppLayout: React.FC = () => {
     label: lang.label,
     disabled: i18n.language === lang.code,
   }));
-  const currentLangLabel =
-    LANGUAGES.find((l) => l.code === i18n.language)?.label ?? "EN";
+  const currentLangLabel = LANGUAGES.find((l) => l.code === i18n.language)?.label ?? "EN";
 
   const isActive = (path: string) =>
     path === ROUTES.HOME
@@ -92,9 +98,7 @@ const AppLayout: React.FC = () => {
 
   const reducedPaddingTopOnMobile =
     !noContentPaddingTop &&
-    (ROUTES_WITH_REDUCED_CONTENT_PADDING_TOP_MOBILE.includes(
-      location.pathname,
-    ) ||
+    (ROUTES_WITH_REDUCED_CONTENT_PADDING_TOP_MOBILE.includes(location.pathname) ||
       location.pathname.startsWith(ROUTES.CATALOG + "/") ||
       location.pathname.startsWith("/products/"));
 
@@ -124,11 +128,11 @@ const AppLayout: React.FC = () => {
         homePath={ROUTES.HOME}
         cartCount={totalCount}
         onOpenCart={() => setOpenSidebar(true)}
+        wishlistCount={wishlistCount}
+        onOpenWishlist={() => setWishlistOpen(true)}
       />
-      <CartSidebar
-        open={openSidebar}
-        onClose={() => setOpenSidebar(false)}
-      />
+      <CartSidebar open={openSidebar} onClose={() => setOpenSidebar(false)} />
+      <WishlistSidebar open={wishlistOpen} onClose={() => setWishlistOpen(false)} />
       <MobileDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}

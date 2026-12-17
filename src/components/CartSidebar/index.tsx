@@ -1,9 +1,9 @@
 import { Drawer, Button, Typography } from "antd";
 import {
   DeleteOutlined,
-  HeartOutlined,
   MinusOutlined,
   PlusOutlined,
+  ShoppingOutlined,
 } from "@ant-design/icons";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -53,7 +53,7 @@ const CartSidebar: React.FC<CartSidebarProps> = ({ open, onClose }) => {
           <div className={styles.emptyWrap}>
             <div className={styles.emptyState}>
               <div className={styles.emptyIconWrap} aria-hidden>
-                <HeartOutlined className={styles.emptyIcon} />
+                <ShoppingOutlined className={styles.emptyIcon} />
               </div>
               <Text className={styles.emptyMessage}>{t("cart.empty")}</Text>
               <Button
@@ -126,15 +126,11 @@ const CartSidebar: React.FC<CartSidebarProps> = ({ open, onClose }) => {
                         className={styles.quantityBtn}
                         aria-label={t("product.quantityDecrease")}
                       />
-                      <span className={styles.quantityValue}>
-                        {item.quantity}
-                      </span>
+                      <span className={styles.quantityValue}>{item.quantity}</span>
                       <Button
                         type="text"
                         icon={<PlusOutlined />}
-                        onClick={() =>
-                          updateQuantity(item.id, item.quantity + 1)
-                        }
+                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
                         className={styles.quantityBtn}
                         aria-label={t("product.quantityIncrease")}
                       />

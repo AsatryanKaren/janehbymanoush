@@ -3,6 +3,7 @@ import { ROUTES } from "src/consts/routes";
 import AdminAuthGuard from "src/app/AdminAuthGuard";
 import AppLayout from "src/app/layout";
 import CartProvider from "src/app/providers/CartProvider";
+import WishlistProvider from "src/app/providers/WishlistProvider";
 import AdminAuthProvider from "src/app/providers/AdminAuthProvider";
 import HomePage from "src/pages/Home";
 import CatalogPage from "src/pages/Catalog";
@@ -36,7 +37,9 @@ export const router = createBrowserRouter([
   {
     element: (
       <CartProvider>
-        <AppLayout />
+        <WishlistProvider>
+          <AppLayout />
+        </WishlistProvider>
       </CartProvider>
     ),
     children: [

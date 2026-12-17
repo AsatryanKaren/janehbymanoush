@@ -27,7 +27,9 @@
 @media (min-width: 769px) {
   .image {
     transform: scale(1.24);
-    transition: transform 0.5s ease-out, filter 0.5s ease-out;
+    transition:
+      transform 0.5s ease-out,
+      filter 0.5s ease-out;
   }
 
   .link:hover .image {
@@ -104,7 +106,6 @@
   font-size: 0.875rem;
   line-height: 1.2;
 }
-
 
 .addToCartBtn {
   flex-shrink: 0;
@@ -206,4 +207,34 @@
   .image {
     height: 200px;
   }
+}
+
+.coverWrap {
+  position: relative;
+}
+
+.wishlistBtn,
+.wishlistBtnActive {
+  position: absolute !important;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  color: var(--color-accent) !important;
+}
+
+.wishlistBtn:hover,
+.wishlistBtnActive:hover {
+  background: #fff !important;
+}
+
+.wishlistBtnActive :global(.anticon) {
+  color: #c0392b;
 }

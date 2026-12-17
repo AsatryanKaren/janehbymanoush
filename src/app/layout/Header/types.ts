@@ -14,4 +14,6 @@ export type HeaderProps = {
   homePath: string;
   cartCount?: number;
   onOpenCart?: () => void;
+  wishlistCount?: number;
+  onOpenWishlist?: () => void;
 };
