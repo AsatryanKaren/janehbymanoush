@@ -753,6 +753,7 @@
     "kicker": "Sale",
     "until": "Until {{date}}",
     "oldPrice": "Old price",
-    "shopNow": "Shop now"
+    "shopNow": "Shop now",
+    "youSave": "You save {{amount}}"
   }
 }

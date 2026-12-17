@@ -485,6 +485,7 @@
     "kicker": "Զեղչ",
     "until": "Մինչև {{date}}",
     "oldPrice": "Հին գին",
-    "shopNow": "Դիտել"
+    "shopNow": "Դիտել",
+    "youSave": "Խնայում եք {{amount}}"
   }
 }

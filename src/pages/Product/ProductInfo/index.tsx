@@ -20,6 +20,7 @@ import { useSales } from "src/app/providers/SalesProvider";
 import PriceWithSale from "src/components/PriceWithSale";
 import { getSaleName } from "src/utils/sale";
 import { formatShortDate } from "src/utils/formatShortDate";
+import { formatPrice } from "src/utils/formatPrice";
 import type { ProductInfoProps } from "./types";
 import styles from "./styles.module.css";
 
@@ -82,12 +83,19 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, name, description })
         </Tag>
       </div>
       {sale && (
-        <div className={styles.saleNote}>
-          <span className={styles.saleNoteBadge}>−{sale.percentOff}%</span>
-          <span>
-            {getSaleName(sale.sale, i18n.language)} ·{" "}
-            {t("sale.until", { date: formatShortDate(sale.sale.endsAt) })}
-          </span>
+        <div className={styles.salePanel}>
+          <span className={styles.salePanelBadge}>−{sale.percentOff}%</span>
+          <div className={styles.salePanelText}>
+            <span className={styles.salePanelTitle}>
+              {getSaleName(sale.sale, i18n.language)}
+            </span>
+            <span className={styles.salePanelMeta}>
+              {t("sale.youSave", {
+                amount: formatPrice(sale.originalPrice - sale.salePrice, "AMD", i18n.language),
+              })}{" "}
+              · {t("sale.until", { date: formatShortDate(sale.sale.endsAt) })}
+            </span>
+          </div>
         </div>
       )}
       {description !== "" && (

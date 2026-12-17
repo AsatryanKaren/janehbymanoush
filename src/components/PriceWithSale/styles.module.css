@@ -13,12 +13,17 @@
 }
 
 .oldPrice {
-  color: var(--color-text-body);
+  color: var(--color-text-label);
   font-size: 0.8125rem;
   font-weight: 400;
   text-decoration-thickness: 1px;
+  text-decoration-color: var(--color-text-label);
+}
+
+.rootPage {
+  column-gap: 10px;
 }
 
 .rootPage .oldPrice {
-  font-size: 1rem;
+  font-size: 1.0625rem;
 }

@@ -492,6 +492,7 @@
     "kicker": "Скидка",
     "until": "До {{date}}",
     "oldPrice": "Старая цена",
-    "shopNow": "Смотреть"
+    "shopNow": "Смотреть",
+    "youSave": "Экономия {{amount}}"
   }
 }
