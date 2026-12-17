@@ -1,0 +1,30 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.prices {
+  white-space: nowrap;
+}
+
+.salePrice {
+  color: #cf1322;
+  font-weight: 600;
+  margin-right: 8px;
+}
+
+.oldPrice {
+  color: #8c8c8c;
+}
+
+.tagLink {
+  line-height: 1;
+}
+
+.tag {
+  margin-inline-end: 0;
+  font-size: 12px;
+  white-space: nowrap;
+}

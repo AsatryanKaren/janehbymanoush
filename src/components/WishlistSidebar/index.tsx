@@ -25,8 +25,7 @@ const WishlistSidebar: React.FC<WishlistSidebarProps> = ({ open, onClose }) => {
 
   /** Moves the item to the bag (quantity 1) and opens the bag. */
   const handleMoveToBag = (item: WishlistItem) => {
-    const sale = getProductSale(item.id, item.price);
-    addToBag({ ...item, price: sale?.salePrice ?? item.price }, 1);
+    addToBag(item, 1);
     removeItem(item.id);
     onClose();
     setBagOpen(true);

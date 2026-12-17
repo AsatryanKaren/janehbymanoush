@@ -20,8 +20,9 @@ import {
   buildAdminProductsListPath,
   parseAdminProductListReturnQuery,
 } from "src/consts/routes";
-import { formatPrice } from "src/utils/formatPrice";
 import type { ProductDetailsPublic } from "src/types/product";
+import ProductSalePrice from "src/pages/Admin/Sales/ProductSalePrice";
+import { useAdminSales } from "src/pages/Admin/Sales/useAdminSales";
 import { GENDER_LABELS, genderFromApi } from "src/types/product";
 
 const { Title, Text } = Typography;
@@ -63,6 +64,7 @@ const AdminProductViewPage: React.FC = () => {
       : ROUTES.ADMIN_PRODUCTS;
   const [product, setProduct] = useState<ProductDetailsPublic | null>(null);
   const [loading, setLoading] = useState(true);
+  const sales = useAdminSales();
 
   useEffect(() => {
     if (!id) return;
@@ -157,7 +159,12 @@ const AdminProductViewPage: React.FC = () => {
                 {product.collectionName}
               </Descriptions.Item>
               <Descriptions.Item label={t("admin.columnPrice")}>
-                {formatPrice(product.price ?? 0, "AMD", language)}
+                <ProductSalePrice
+                  productId={product.id}
+                  price={product.price ?? 0}
+                  sales={sales}
+                  variant="details"
+                />
               </Descriptions.Item>
               <Descriptions.Item label={t("admin.columnInStock")}>
                 {product.isActive ? (

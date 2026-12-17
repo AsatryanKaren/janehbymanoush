@@ -239,6 +239,8 @@ export type ProductListParams = {
   MaxPrice?: string;
   Page?: string;
   PageSize?: string;
+  /** "true": only products in a running sale */
+  OnSale?: string;
 };
 
 export type ProductListResponse = PagedProductsPublicResponse;

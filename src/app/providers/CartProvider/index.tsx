@@ -3,8 +3,10 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from "react";
+import { useSales } from "src/app/providers/SalesProvider";
 import type { CartItem } from "src/types/cart";
 import type { CartContextValue, CartProviderProps } from "./types";
 import { loadCart, saveCart } from "./utils";
@@ -76,8 +78,22 @@ const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
 
   const totalCount = items.reduce((sum, i) => sum + i.quantity, 0);
 
+  /**
+   * Stored items keep the regular price; while a sale runs the sale price is shown
+   * (the server applies the same rule when the order is created).
+   */
+  const { getProductSale } = useSales();
+  const pricedItems = useMemo(
+    () =>
+      items.map((i) => {
+        const sale = getProductSale(i.id, i.price);
+        return sale ? { ...i, price: sale.salePrice, regularPrice: i.price } : i;
+      }),
+    [items, getProductSale],
+  );
+
   const value: CartContextValue = {
-    items,
+    items: pricedItems,
     totalCount,
     addItem,
     removeItem,

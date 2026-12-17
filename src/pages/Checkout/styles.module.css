@@ -162,6 +162,11 @@
   color: var(--color-text-body);
 }
 
+.summaryOldPrice {
+  margin-left: 8px;
+  color: var(--color-text-label);
+}
+
 .summaryRingSize {
   margin-top: 10px;
 }

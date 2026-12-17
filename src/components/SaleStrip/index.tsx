@@ -13,7 +13,7 @@ import styles from "./styles.module.css";
 const SaleStrip: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { activeSales, hasActiveSale } = useSales();
-  const sale = activeSales.find((s) => s.productIds.length > 0);
+  const sale = activeSales.find((s) => s.appliesToAll || s.productIds.length > 0);
   if (!hasActiveSale || !sale) return null;
   const discount =
     sale.discountType === SALE_DISCOUNT_TYPES.Percent

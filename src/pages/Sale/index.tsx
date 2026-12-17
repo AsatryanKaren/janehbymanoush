@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Spin, Typography } from "antd";
+import { Pagination, Spin, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import ProductCard from "src/components/ProductCard";
 import CardGrid from "src/components/CardGrid";
@@ -9,27 +9,31 @@ import { useSales } from "src/app/providers/SalesProvider";
 import { ROUTES } from "src/consts/routes";
 import type { Product } from "src/types/product";
 import { getSaleName } from "src/utils/sale";
-import { fetchAllPages } from "src/utils/fetchAllPages";
 import { formatShortDate } from "src/utils/formatShortDate";
+import { SALE_PAGE_SIZE } from "./consts";
 import styles from "./styles.module.css";
 
 const { Title } = Typography;
 
-/** All products that are in a running sale. */
+/** Products in a running sale (the server filters and pages them). */
 const SalePage: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const { activeSales, saleProductIds } = useSales();
+  const { activeSales } = useSales();
   const [products, setProducts] = useState<Product[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const salesKey = activeSales.map((s) => s.id).join(",");
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    fetchAllPages((page, pageSize) =>
-      productsApi.getAll({ Page: String(page), PageSize: String(pageSize) }),
-    )
-      .then((items) => {
-        if (!cancelled) setProducts(items);
+    productsApi
+      .getAll({ OnSale: "true", Page: String(page), PageSize: String(SALE_PAGE_SIZE) })
+      .then((res) => {
+        if (cancelled) return;
+        setProducts(res.items ?? []);
+        setTotal(res.total ?? 0);
       })
       .catch(() => {
         if (!cancelled) setProducts([]);
@@ -40,12 +44,15 @@ const SalePage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [page, salesKey]);
 
-  const saleProducts = products.filter((p) => saleProductIds.has(p.id));
   const singleSale = activeSales.length === 1 ? activeSales[0] : null;
   const title = singleSale ? getSaleName(singleSale, i18n.language) : t("sale.title");
-  const lastEnd = activeSales.map((s) => s.endsAt).sort().pop();
+
+  const handlePageChange = (next: number) => {
+    setPage(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className={styles.page}>
@@ -54,9 +61,9 @@ const SalePage: React.FC = () => {
         <Title level={1} className={styles.title}>
           {title}
         </Title>
-        {singleSale && lastEnd && (
+        {singleSale && (
           <span className={styles.until}>
-            {t("sale.until", { date: formatShortDate(lastEnd) })}
+            {t("sale.until", { date: formatShortDate(singleSale.endsAt) })}
           </span>
         )}
       </div>
@@ -64,14 +71,27 @@ const SalePage: React.FC = () => {
         <div className={styles.loading}>
           <Spin />
         </div>
-      ) : saleProducts.length === 0 ? (
+      ) : products.length === 0 ? (
         <CatalogEmptyState />
       ) : (
-        <CardGrid>
-          {saleProducts.map((p) => (
-            <ProductCard key={p.id} product={p} catalogReturnLocation={ROUTES.SALE} />
-          ))}
-        </CardGrid>
+        <>
+          <CardGrid>
+            {products.map((p) => (
+              <ProductCard key={p.id} product={p} catalogReturnLocation={ROUTES.SALE} />
+            ))}
+          </CardGrid>
+          {total > SALE_PAGE_SIZE && (
+            <div className={styles.pagination}>
+              <Pagination
+                current={page}
+                pageSize={SALE_PAGE_SIZE}
+                total={total}
+                showSizeChanger={false}
+                onChange={handlePageChange}
+              />
+            </div>
+          )}
+        </>
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, App, Button, Flex, Popconfirm, Space, Table, Tag, Typography } from "antd";
+import { App, Button, Flex, Popconfirm, Space, Table, Tag, Typography } from "antd";
 import {
   DeleteOutlined,
   EditOutlined,
@@ -9,7 +9,8 @@ import {
 import { useNavigate } from "react-router-dom";
 import type { ColumnsType } from "antd/es/table";
 import { useAdminTranslation } from "src/pages/Admin/useAdminTranslation";
-import { adminSalesApi } from "src/api/salesPreview";
+import { adminSalesApi } from "src/api/adminSales";
+import { getApiErrorMessage } from "src/utils/apiError";
 import { ROUTES, buildAdminSaleEditPath } from "src/consts/routes";
 import type { Sale } from "src/types/sale";
 import { SALE_DISCOUNT_TYPES } from "src/types/sale";
@@ -31,24 +32,33 @@ const AdminSalesListPage: React.FC = () => {
     setLoading(true);
     void adminSalesApi
       .getAll()
-      .then(setSales)
+      .then((res) => setSales(res.items ?? []))
+      .catch((e: unknown) => void message.error(getApiErrorMessage(e) ?? t("admin.sales.loadFailed")))
       .finally(() => setLoading(false));
-  }, []);
+  }, [message, t]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   const handleEndNow = async (id: string) => {
-    await adminSalesApi.endNow(id);
-    void message.success(t("admin.sales.endedMessage"));
-    load();
+    try {
+      await adminSalesApi.endNow(id);
+      void message.success(t("admin.sales.endedMessage"));
+      load();
+    } catch (e) {
+      void message.error(getApiErrorMessage(e) ?? t("admin.sales.saveFailed"));
+    }
   };
 
   const handleDelete = async (id: string) => {
-    await adminSalesApi.delete(id);
-    void message.success(t("admin.deleteSuccess"));
-    load();
+    try {
+      await adminSalesApi.delete(id);
+      void message.success(t("admin.deleteSuccess"));
+      load();
+    } catch (e) {
+      void message.error(getApiErrorMessage(e) ?? t("admin.deleteFailed"));
+    }
   };
 
   const columns: ColumnsType<Sale> = [
@@ -75,8 +85,9 @@ const AdminSalesListPage: React.FC = () => {
     {
       title: t("admin.sales.columnProducts"),
       key: "products",
-      width: 110,
-      render: (_: unknown, s: Sale) => s.productIds.length,
+      width: 130,
+      render: (_: unknown, s: Sale) =>
+        s.appliesToAll ? <Tag color="gold">{t("admin.sales.allProducts")}</Tag> : s.productIds.length,
     },
     {
       title: t("admin.sales.columnStatus"),
@@ -143,7 +154,6 @@ const AdminSalesListPage: React.FC = () => {
         </Button>
       </Flex>
       <Flex vertical gap="middle">
-        <Alert type="info" showIcon message={t("admin.sales.previewNotice")} />
         <Table<Sale>
           rowKey="id"
           dataSource={sales}

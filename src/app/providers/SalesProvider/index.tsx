@@ -1,47 +1,43 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { salesApi } from "src/api/salesPreview";
+import { salesApi } from "src/api/sales";
 import type { Sale } from "src/types/sale";
-import { SALES_PREVIEW_CHANGED_EVENT, SALES_PREVIEW_STORAGE_KEY } from "src/types/sale";
-import { getProductSaleInfo } from "src/utils/sale";
+import { getProductSaleInfo, isSaleActive } from "src/utils/sale";
+import { SALES_REFRESH_MS } from "./consts";
 import type { SalesContextValue, SalesProviderProps } from "./types";
-
-/** Re-check which sales are running once a minute, so they start and end on time. */
-const SALES_REFRESH_MS = 60_000;
 
 const SalesContext = createContext<SalesContextValue | null>(null);
 
 const SalesProvider: React.FC<SalesProviderProps> = ({ children }) => {
-  const [activeSales, setActiveSales] = useState<Sale[]>([]);
+  const [loadedSales, setLoadedSales] = useState<Sale[]>([]);
+  const [now, setNow] = useState(() => new Date());
 
   const refresh = useCallback(() => {
-    void salesApi.getActive().then(setActiveSales).catch(() => setActiveSales([]));
+    void salesApi
+      .getActive()
+      .then((res) => setLoadedSales(res.items ?? []))
+      .catch(() => setLoadedSales([]));
   }, []);
 
   useEffect(() => {
     refresh();
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === SALES_PREVIEW_STORAGE_KEY) refresh();
-    };
-    window.addEventListener(SALES_PREVIEW_CHANGED_EVENT, refresh);
-    window.addEventListener("storage", onStorage);
-    const timer = window.setInterval(refresh, SALES_REFRESH_MS);
-    return () => {
-      window.removeEventListener(SALES_PREVIEW_CHANGED_EVENT, refresh);
-      window.removeEventListener("storage", onStorage);
-      window.clearInterval(timer);
-    };
+    // Reload now and then so sales start and end on time without a page reload.
+    const timer = window.setInterval(() => {
+      setNow(new Date());
+      refresh();
+    }, SALES_REFRESH_MS);
+    return () => window.clearInterval(timer);
   }, [refresh]);
 
-  const value = useMemo<SalesContextValue>(
-    () => ({
+  const value = useMemo<SalesContextValue>(() => {
+    const activeSales = loadedSales.filter((s) => isSaleActive(s, now));
+    return {
       activeSales,
-      hasActiveSale: activeSales.some((s) => s.productIds.length > 0),
+      hasActiveSale: activeSales.some((s) => s.appliesToAll || s.productIds.length > 0),
+      saleCoversAll: activeSales.some((s) => s.appliesToAll),
       saleProductIds: new Set(activeSales.flatMap((s) => s.productIds)),
-      getProductSale: (productId, price) =>
-        getProductSaleInfo(activeSales, productId, price),
-    }),
-    [activeSales],
-  );
+      getProductSale: (productId, price) => getProductSaleInfo(activeSales, productId, price),
+    };
+  }, [loadedSales, now]);
 
   return <SalesContext.Provider value={value}>{children}</SalesContext.Provider>;
 };

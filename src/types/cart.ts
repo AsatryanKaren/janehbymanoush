@@ -5,7 +5,10 @@ export type CartItem = {
   nameEn?: string | null;
   nameHy?: string | null;
   nameRu?: string | null;
+  /** Regular price as stored. While a sale runs, useCart() items carry the sale price here. */
   price: number;
+  /** Set by useCart() when a sale applies: the regular price before the discount. */
+  regularPrice?: number;
   mainImageUrl?: string | null;
   quantity: number;
   descriptionEn?: string | null;

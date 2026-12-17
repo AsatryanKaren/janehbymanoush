@@ -53,7 +53,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
     e.preventDefault();
     e.stopPropagation();
     if (!isAvailable) return;
-    addItem({ ...cartItemFromProduct(product), price: sale?.salePrice ?? price });
+    addItem(cartItemFromProduct(product));
     setOpenSidebar(true);
   };
 

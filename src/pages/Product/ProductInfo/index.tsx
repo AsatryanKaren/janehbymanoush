@@ -50,7 +50,6 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, name, description })
     addItem(
       {
         ...cartItemFromProduct(product),
-        price: sale?.salePrice ?? product.price ?? 0,
         ...(ringSize != null && { ringSize, ringSizeIsCustom }),
       },
       quantity,

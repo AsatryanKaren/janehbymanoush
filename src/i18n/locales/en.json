@@ -680,7 +680,6 @@
       "editTitle": "Edit sale",
       "save": "Save sale",
       "saved": "Sale saved",
-      "previewNotice": "Preview: sales are saved only in this browser for now, so customers don't see them yet. They will go live once the back end is ready.",
       "empty": "No sales yet. Create one to put products on sale.",
       "columnName": "Name",
       "columnDiscount": "Discount",
@@ -719,7 +718,19 @@
       "clearSelection": "Clear selection",
       "noProducts": "Choose at least one product",
       "conflictTitle": "Some products are already in another sale on these dates",
-      "inOtherSale": "In: {{name}}"
+      "inOtherSale": "In: {{name}}",
+      "loadFailed": "Could not load sales",
+      "saveFailed": "Could not save the sale",
+      "notFound": "Sale not found",
+      "allProducts": "All products",
+      "appliesTo": "Applies to",
+      "scopeProducts": "Chosen products",
+      "scopeAll": "All products",
+      "allProductsInfo": "Every product gets this discount ({{count}} now), including products added while the sale runs.",
+      "allSaleExists": "\"{{name}}\" covers all products. Its dates can't overlap this sale.",
+      "conflictAll": "\"{{name}}\" (one of the two sales covers all products)",
+      "until": "until {{date}}",
+      "from": "From {{date}}"
     }
   },
   "footer": {

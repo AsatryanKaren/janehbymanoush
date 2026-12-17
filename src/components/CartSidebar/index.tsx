@@ -136,11 +136,14 @@ const CartSidebar: React.FC<CartSidebarProps> = ({ open, onClose }) => {
                       />
                     </div>
                     <span className={styles.itemPrice}>
-                      {formatPrice(
-                        (item.price ?? 0) * item.quantity,
-                        DEFAULT_CURRENCY,
-                        lang,
+                      {item.regularPrice != null && (
+                        <s className={styles.itemOldPrice}>
+                          {formatPrice(item.regularPrice * item.quantity, DEFAULT_CURRENCY, lang)}
+                        </s>
                       )}
+                      <span className={item.regularPrice != null ? styles.itemSalePrice : undefined}>
+                        {formatPrice((item.price ?? 0) * item.quantity, DEFAULT_CURRENCY, lang)}
+                      </span>
                     </span>
                     <Button
                       type="text"

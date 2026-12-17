@@ -53,6 +53,11 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
                 <div className={styles.summaryItemName}>{name}</div>
                 <div className={styles.summaryItemMeta}>
                   {item.quantity} × {formatPrice(item.price ?? 0, DEFAULT_CURRENCY, lang)}
+                  {item.regularPrice != null && (
+                    <s className={styles.summaryOldPrice}>
+                      {formatPrice(item.regularPrice, DEFAULT_CURRENCY, lang)}
+                    </s>
+                  )}
                 </div>
                 {isRing && (
                   <div className={styles.summaryRingSize}>

@@ -30,6 +30,8 @@ import {
 } from "src/consts/routes";
 import { formatPrice } from "src/utils/formatPrice";
 import type { ProductCardAdmin } from "src/types/product";
+import ProductSalePrice from "src/pages/Admin/Sales/ProductSalePrice";
+import { useAdminSales } from "src/pages/Admin/Sales/useAdminSales";
 import type { ColumnsType } from "antd/es/table";
 
 const { Title } = Typography;
@@ -56,6 +58,7 @@ const AdminProductsListPage: React.FC = () => {
   const [products, setProducts] = useState<ProductCardAdmin[]>([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
+  const sales = useAdminSales();
 
   const fetchProducts = useCallback(
     (pageNum: number, size: number) => {
@@ -168,8 +171,13 @@ const AdminProductsListPage: React.FC = () => {
       title: t("admin.columnPrice"),
       dataIndex: "price",
       key: "price",
-      render: (price: number) =>
-        formatPrice(price ?? 0, "AMD", language),
+      width: sales.length > 0 ? 230 : undefined,
+      render: (price: number, p: ProductCardAdmin) =>
+        sales.length > 0 ? (
+          <ProductSalePrice productId={p.id} price={price ?? 0} sales={sales} />
+        ) : (
+          formatPrice(price ?? 0, "AMD", language)
+        ),
       sorter: (a, b) => (a.price ?? 0) - (b.price ?? 0),
     },
     {

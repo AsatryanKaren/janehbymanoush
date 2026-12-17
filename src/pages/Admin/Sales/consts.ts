@@ -14,3 +14,6 @@ export const formatSaleDate = (iso: string): string =>
     month: "short",
     year: "numeric",
   });
+
+/** The admin products API pages; the sale picker loads all pages of this size. */
+export const ADMIN_PRODUCTS_FETCH_PAGE_SIZE = 100;
