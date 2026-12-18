@@ -34,15 +34,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: #fff;
-  color: var(--color-sale);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  transition: background 0.2s ease, color 0.2s ease;
+  padding: 2px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: background 0.2s ease;
 }
 
 .cta :global(.anticon) {
@@ -52,8 +50,7 @@
 
 .strip:hover .cta,
 .strip:focus-visible .cta {
-  background: var(--color-bg-dark);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .strip:hover .cta :global(.anticon),
