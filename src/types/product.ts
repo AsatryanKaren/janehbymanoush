@@ -241,6 +241,8 @@ export type ProductListParams = {
   PageSize?: string;
   /** "true": only products in a running sale */
   OnSale?: string;
+  /** Only the products of this running sale */
+  SaleId?: string;
 };
 
 export type ProductListResponse = PagedProductsPublicResponse;

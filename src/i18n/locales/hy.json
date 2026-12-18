@@ -486,6 +486,9 @@
     "until": "Մինչև {{date}}",
     "oldPrice": "Հին գին",
     "shopNow": "Դիտել",
-    "youSave": "Խնայում եք {{amount}}"
+    "youSave": "Խնայում եք {{amount}}",
+    "showMore": "Տեսնել ավելին",
+    "itemsCount_one": "{{count}} ապրանք",
+    "itemsCount_other": "{{count}} ապրանք"
   }
 }

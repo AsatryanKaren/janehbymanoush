@@ -11,11 +11,15 @@ import type { Product } from "src/types/product";
 import { getSaleName } from "src/utils/sale";
 import { formatShortDate } from "src/utils/formatShortDate";
 import { SALE_PAGE_SIZE } from "./consts";
+import SaleSection from "./SaleSection";
 import styles from "./styles.module.css";
 
 const { Title } = Typography;
 
-/** Products in a running sale (the server filters and pages them). */
+/**
+ * Products in running sales. One sale: a centred heading and one grid.
+ * Several: one section per sale (ending soonest first), each with its own heading.
+ */
 const SalePage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { activeSales } = useSales();
@@ -24,8 +28,11 @@ const SalePage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const salesKey = activeSales.map((s) => s.id).join(",");
+  const isGrouped = activeSales.length > 1;
+  const groupedSales = [...activeSales].sort((a, b) => a.endsAt.localeCompare(b.endsAt));
 
   useEffect(() => {
+    if (isGrouped) return;
     let cancelled = false;
     setLoading(true);
     productsApi
@@ -44,7 +51,7 @@ const SalePage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [page, salesKey]);
+  }, [page, salesKey, isGrouped]);
 
   const singleSale = activeSales.length === 1 ? activeSales[0] : null;
   const title = singleSale ? getSaleName(singleSale, i18n.language) : t("sale.title");
@@ -53,6 +60,21 @@ const SalePage: React.FC = () => {
     setPage(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  if (isGrouped) {
+    return (
+      <div className={styles.page}>
+        <div className={styles.head}>
+          <Title level={1} className={styles.title}>
+            {t("sale.title")}
+          </Title>
+        </div>
+        {groupedSales.map((s) => (
+          <SaleSection key={s.id} sale={s} />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className={styles.page}>

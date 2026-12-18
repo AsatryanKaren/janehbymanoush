@@ -765,6 +765,9 @@
     "until": "Until {{date}}",
     "oldPrice": "Old price",
     "shopNow": "Shop now",
-    "youSave": "You save {{amount}}"
+    "youSave": "You save {{amount}}",
+    "showMore": "Show more",
+    "itemsCount_one": "{{count}} item",
+    "itemsCount_other": "{{count}} items"
   }
 }

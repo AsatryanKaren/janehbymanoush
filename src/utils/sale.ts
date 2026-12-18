@@ -1,3 +1,4 @@
+import { formatPrice } from "src/utils/formatPrice";
 import type { ProductSaleInfo, Sale, SaleStatus } from "src/types/sale";
 import { SALE_DISCOUNT_TYPES } from "src/types/sale";
 
@@ -78,3 +79,9 @@ export const findSaleConflicts = (
       .filter((id) => other.productIds.includes(id))
       .map((productId) => ({ productId, sale: other }));
   });
+
+/** "−20%" or "−֏ 2,000" */
+export const getSaleDiscountLabel = (sale: Sale): string =>
+  sale.discountType === "percent"
+    ? `−${sale.discountValue}%`
+    : `−${formatPrice(sale.discountValue, "AMD")}`;

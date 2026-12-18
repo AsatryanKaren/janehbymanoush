@@ -493,6 +493,11 @@
     "until": "До {{date}}",
     "oldPrice": "Старая цена",
     "shopNow": "Смотреть",
-    "youSave": "Экономия {{amount}}"
+    "youSave": "Экономия {{amount}}",
+    "showMore": "Показать ещё",
+    "itemsCount_one": "{{count}} товар",
+    "itemsCount_few": "{{count}} товара",
+    "itemsCount_many": "{{count}} товаров",
+    "itemsCount_other": "{{count}} товара"
   }
 }
