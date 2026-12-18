@@ -12,7 +12,7 @@
   --color-accent-light: #c29a73;
   /* Sale labels and strip; sale prices use the deeper ruby */
   --color-sale: #e2725b;
-  --color-sale-price: #b8324a;
+  --color-sale-price: var(--color-sale);
   /* Text on dark (stone/taupe hierarchy) */
   --color-text-primary: #ffffff;
   --color-text-heading: #f5f5f4;
