@@ -427,32 +427,7 @@
 }
 
 .pagination {
-  display: flex;
-  justify-content: center;
   margin-top: 24px;
-}
-
-.pagination :global(.ant-pagination-item) {
-  background: transparent !important;
-  border-color: var(--color-border) !important;
-}
-
-.pagination :global(.ant-pagination-item a) {
-  color: var(--color-text-product) !important;
-}
-
-.pagination :global(.ant-pagination-item-active) {
-  border-color: var(--color-accent) !important;
-  background: var(--color-accent) !important;
-}
-
-.pagination :global(.ant-pagination-item-active a) {
-  color: var(--color-button-on-light) !important;
-}
-
-.pagination :global(.ant-pagination-prev button),
-.pagination :global(.ant-pagination-next button) {
-  color: var(--color-text-product) !important;
 }
 
 @media (max-width: 992px) {

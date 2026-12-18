@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Pagination, Spin, Typography } from "antd";
+import { Spin, Typography } from "antd";
+import StorePagination from "src/components/StorePagination";
 import { useTranslation } from "react-i18next";
 import ProductCard from "src/components/ProductCard";
 import CardGrid from "src/components/CardGrid";
@@ -103,15 +104,13 @@ const SalePage: React.FC = () => {
             ))}
           </CardGrid>
           {total > SALE_PAGE_SIZE && (
-            <div className={styles.pagination}>
-              <Pagination
-                current={page}
-                pageSize={SALE_PAGE_SIZE}
-                total={total}
-                showSizeChanger={false}
-                onChange={handlePageChange}
-              />
-            </div>
+            <StorePagination
+              className={styles.pagination}
+              current={page}
+              pageSize={SALE_PAGE_SIZE}
+              total={total}
+              onChange={handlePageChange}
+            />
           )}
         </>
       )}

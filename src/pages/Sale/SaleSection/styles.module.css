@@ -51,10 +51,13 @@
   transition: opacity 0.2s ease;
 }
 
-.loading,
-.pagination {
+.loading {
   display: flex;
   justify-content: center;
+  margin-top: 40px;
+}
+
+.pagination {
   margin-top: 40px;
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Pagination, Spin } from "antd";
+import { Spin } from "antd";
+import StorePagination from "src/components/StorePagination";
 import { useTranslation } from "react-i18next";
 import ProductCard from "src/components/ProductCard";
 import CardGrid from "src/components/CardGrid";
@@ -80,15 +81,13 @@ const SaleSection: React.FC<SaleSectionProps> = ({ sale }) => {
         </div>
       )}
       {total > SALE_SECTION_PAGE_SIZE && (
-        <div className={styles.pagination}>
-          <Pagination
-            current={page}
-            pageSize={SALE_SECTION_PAGE_SIZE}
-            total={total}
-            showSizeChanger={false}
-            onChange={handlePageChange}
-          />
-        </div>
+        <StorePagination
+          className={styles.pagination}
+          current={page}
+          pageSize={SALE_SECTION_PAGE_SIZE}
+          total={total}
+          onChange={handlePageChange}
+        />
       )}
     </section>
   );

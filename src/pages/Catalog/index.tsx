@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams, Link } from "react-router-dom";
-import { Spin, Typography, Flex, Pagination, Slider, Input, Tag, Button } from "antd";
+import { Spin, Typography, Flex, Slider, Input, Tag, Button } from "antd";
+import StorePagination from "src/components/StorePagination";
 import { ClearOutlined, PlusOutlined } from "@ant-design/icons";
 import DarkSelect from "src/components/DarkSelect";
 import { useTranslation } from "react-i18next";
@@ -783,15 +784,13 @@ const CatalogPage: React.FC = () => {
               </CardGrid>
             </div>
             {totalPages > 1 && (
-              <div className={styles.pagination}>
-                <Pagination
-                  current={urlPage}
-                  total={total}
-                  pageSize={CATALOG_PAGE_SIZE}
-                  showSizeChanger={false}
-                  onChange={handlePageChange}
-                />
-              </div>
+              <StorePagination
+                className={styles.pagination}
+                current={urlPage}
+                total={total}
+                pageSize={CATALOG_PAGE_SIZE}
+                onChange={handlePageChange}
+              />
             )}
           </>
         )}
