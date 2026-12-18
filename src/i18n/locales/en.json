@@ -730,7 +730,9 @@
       "allSaleExists": "\"{{name}}\" covers all products. Its dates can't overlap this sale.",
       "conflictAll": "\"{{name}}\" (one of the two sales covers all products)",
       "until": "until {{date}}",
-      "from": "From {{date}}"
+      "from": "From {{date}}",
+      "endInPast": "The end date has already passed. Choose today or a later day.",
+      "amountTooHigh": "The discount must be less than the cheapest product in the sale ({{price}})."
     }
   },
   "footer": {

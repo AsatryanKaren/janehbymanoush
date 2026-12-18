@@ -61,6 +61,7 @@ const AdminSaleEditPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [conflictText, setConflictText] = useState<string | null>(null);
+  const [original, setOriginal] = useState<Sale | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,6 +81,7 @@ const AdminSaleEditPage: React.FC = () => {
       setOtherSales(sales.filter((s) => s.id !== id));
       const current = id ? sales.find((s) => s.id === id) : undefined;
       if (current) {
+        setOriginal(current);
         form.setFieldsValue({
           nameEn: current.nameEn,
           nameHy: current.nameHy ?? "",
@@ -214,11 +216,35 @@ const AdminSaleEditPage: React.FC = () => {
       nameRu: values.nameRu?.trim() || null,
       discountType: values.discountType,
       discountValue: values.discountValue,
-      startsAt: values.dates[0].startOf("day").toISOString(),
-      endsAt: values.dates[1].endOf("day").toISOString(),
+      // Days left as they were keep their exact time, so saving a name change
+      // doesn't move the start or bring an ended sale back to life.
+      startsAt:
+        original && values.dates[0].isSame(dayjs(original.startsAt), "day")
+          ? original.startsAt
+          : values.dates[0].startOf("day").toISOString(),
+      endsAt:
+        original && values.dates[1].isSame(dayjs(original.endsAt), "day")
+          ? original.endsAt
+          : values.dates[1].endOf("day").toISOString(),
       appliesToAll,
       productIds: appliesToAll ? [] : selectedIds,
     };
+
+    if (!dayjs(body.endsAt).isAfter(dayjs()) && body.endsAt !== original?.endsAt) {
+      void message.error(t("admin.sales.endInPast"));
+      return;
+    }
+
+    if (body.discountType === SALE_DISCOUNT_TYPES.Amount) {
+      const prices = (appliesToAll ? products : products.filter((p) => selectedIds.includes(p.id)))
+        .map((p) => p.price)
+        .filter((price): price is number => price != null);
+      const cheapest = prices.length > 0 ? Math.min(...prices) : null;
+      if (cheapest != null && body.discountValue >= cheapest) {
+        void message.error(t("admin.sales.amountTooHigh", { price: formatPrice(cheapest, "AMD") }));
+        return;
+      }
+    }
 
     const conflicts = findSaleConflicts(body, otherSales);
     if (conflicts.length > 0) {
@@ -300,7 +326,7 @@ const AdminSaleEditPage: React.FC = () => {
                   <InputNumber
                     min={1}
                     max={discountType === SALE_DISCOUNT_TYPES.Percent ? SALE_PERCENT_MAX : undefined}
-                    addonAfter={discountType === SALE_DISCOUNT_TYPES.Percent ? "%" : "֏"}
+                    suffix={discountType === SALE_DISCOUNT_TYPES.Percent ? "%" : "֏"}
                     className={styles.discountValue}
                   />
                 </Form.Item>
@@ -326,7 +352,7 @@ const AdminSaleEditPage: React.FC = () => {
             <Alert
               type="info"
               showIcon
-              message={t("admin.sales.allProductsInfo", { count: products.length })}
+              title={t("admin.sales.allProductsInfo", { count: products.length })}
             />
           ) : (
             <Card
@@ -340,7 +366,7 @@ const AdminSaleEditPage: React.FC = () => {
                   type="warning"
                   showIcon
                   className={styles.cardAlert}
-                  message={t("admin.sales.allSaleExists", { name: otherAllProductsSale.nameEn })}
+                  title={t("admin.sales.allSaleExists", { name: otherAllProductsSale.nameEn })}
                 />
               )}
               <div className={styles.toolbar}>
@@ -391,7 +417,7 @@ const AdminSaleEditPage: React.FC = () => {
             <Alert
               type="error"
               showIcon
-              message={t("admin.sales.conflictTitle")}
+              title={t("admin.sales.conflictTitle")}
               description={conflictText}
             />
           )}

@@ -8,6 +8,8 @@ export type SalesContextValue = {
   saleCoversAll: boolean;
   saleProductIds: Set<string>;
   getProductSale: (productId: string, price: number | undefined) => ProductSaleInfo | null;
+  /** Reload the running sales from the server now */
+  refresh: () => void;
 };
 
 export type SalesProviderProps = {

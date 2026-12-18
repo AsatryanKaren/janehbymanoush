@@ -12,7 +12,10 @@ export const getSaleStatus = (sale: Sale, now = new Date()): SaleStatus => {
 export const isSaleActive = (sale: Sale, now = new Date()): boolean =>
   getSaleStatus(sale, now) === "active";
 
-/** Sale price rounded to whole drams, never below 0. */
+/**
+ * Sale price rounded to whole drams. A discount that would make the product free
+ * does not apply (regular price), the same rule as the server.
+ */
 export const computeSalePrice = (
   price: number,
   discountType: Sale["discountType"],
@@ -22,7 +25,8 @@ export const computeSalePrice = (
     discountType === SALE_DISCOUNT_TYPES.Percent
       ? price * (1 - discountValue / 100)
       : price - discountValue;
-  return Math.max(0, Math.round(raw));
+  const rounded = Math.round(raw);
+  return rounded > 0 ? rounded : price;
 };
 
 export const saleIncludes = (sale: Sale, productId: string): boolean =>

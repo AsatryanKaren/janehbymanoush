@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { App, Col, Form, Row, Typography } from "antd";
 import { useNavigate, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useCart } from "src/app/providers/CartProvider";
+import { useSales } from "src/app/providers/SalesProvider";
 import { ordersApi } from "src/api/orders";
 import { paymentsApi } from "src/api/payments.api";
 import { ROUTES } from "src/consts/routes";
@@ -33,6 +34,12 @@ const CheckoutPage: React.FC = () => {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const { items, removeItem, updateRingSize } = useCart();
+  const { refresh: refreshSales } = useSales();
+
+  // Check the running sales again on arrival, so the prices here match what the order will cost.
+  useEffect(() => {
+    refreshSales();
+  }, [refreshSales]);
   const [form] = Form.useForm<CheckoutFormValues>();
   const deliveryMethod = Form.useWatch("deliveryMethod", form) ?? "shipping";
   const packagingField = Form.useWatch("packaging", form);
