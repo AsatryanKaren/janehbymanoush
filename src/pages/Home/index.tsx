@@ -36,13 +36,13 @@ const HomePage: React.FC = () => {
   return (
     <>
       <Banner />
-      <CuratedEdits collections={collections} />
-      <HeritageSection />
-      <PromoSection />
       <FeaturedProducts
         products={bestsellers}
         loading={bestsellersLoading}
       />
+      <HeritageSection />
+      <PromoSection />
+      <CuratedEdits collections={collections} />
       <OurCollections collections={collections} />
       <NewsletterSection />
       <GalleryRow />
