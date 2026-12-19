@@ -46,6 +46,7 @@ export const useProductEditForm = () => {
       ? buildAdminProductsListPath(
           listReturnPagination.page,
           listReturnPagination.pageSize,
+          listReturnPagination.search,
         )
       : ROUTES.ADMIN_PRODUCTS;
   const { categories } = useAdminCategories();

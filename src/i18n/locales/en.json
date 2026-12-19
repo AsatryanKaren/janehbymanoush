@@ -733,7 +733,9 @@
       "from": "From {{date}}",
       "endInPast": "The end date has already passed. Choose today or a later day.",
       "amountTooHigh": "The discount must be less than the cheapest product in the sale ({{price}})."
-    }
+    },
+    "searchProductsPlaceholder": "Search by name, category, collection, price or web address",
+    "noSearchResults": "No products match \"{{query}}\""
   },
   "footer": {
     "brandTagline": "Where art takes the form of jewelry․",

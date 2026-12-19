@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   Table,
@@ -9,6 +9,7 @@ import {
   Image,
   Tag,
   App,
+  Input,
 } from "antd";
 import {
   PlusOutlined,
@@ -23,6 +24,7 @@ import {
   ROUTES,
   ADMIN_PRODUCTS_PAGE_PARAM,
   ADMIN_PRODUCTS_PAGE_SIZE_PARAM,
+  ADMIN_PRODUCTS_SEARCH_PARAM,
   buildAdminProductEditPath,
   buildAdminProductViewPath,
   buildAdminProductDuplicatePath,
@@ -33,6 +35,8 @@ import type { ProductCardAdmin } from "src/types/product";
 import ProductSalePrice from "src/pages/Admin/Sales/ProductSalePrice";
 import { useAdminSales } from "src/pages/Admin/Sales/useAdminSales";
 import type { ColumnsType } from "antd/es/table";
+import { ADMIN_PRODUCTS_SEARCH_DEBOUNCE_MS, ADMIN_PRODUCTS_SEARCH_MAX_LENGTH } from "./consts";
+import styles from "./AdminProductsListPage.module.css";
 
 const { Title } = Typography;
 
@@ -47,28 +51,63 @@ const AdminProductsListPage: React.FC = () => {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { page: urlPage, pageSize: urlPageSize } = useMemo(
-    () => parseAdminProductsListQuery(searchParams),
-    [searchParams],
-  );
+  const {
+    page: urlPage,
+    pageSize: urlPageSize,
+    search: urlSearch,
+  } = useMemo(() => parseAdminProductsListQuery(searchParams), [searchParams]);
   const listPagination = useMemo(
-    () => ({ page: urlPage, pageSize: urlPageSize }),
-    [urlPage, urlPageSize],
+    () => ({ page: urlPage, pageSize: urlPageSize, search: urlSearch }),
+    [urlPage, urlPageSize, urlSearch],
   );
   const [products, setProducts] = useState<ProductCardAdmin[]>([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
   const sales = useAdminSales();
 
+  // What is typed in the search box; the URL (?q=) follows it after a short pause.
+  const [searchText, setSearchText] = useState(urlSearch ?? "");
+  const applySearch = useCallback(
+    (text: string) => {
+      const next = text.trim();
+      if (next === (urlSearch ?? "")) return;
+      setSearchParams(
+        (prev) => {
+          const params = new URLSearchParams(prev);
+          if (next) params.set(ADMIN_PRODUCTS_SEARCH_PARAM, next);
+          else params.delete(ADMIN_PRODUCTS_SEARCH_PARAM);
+          params.delete(ADMIN_PRODUCTS_PAGE_PARAM);
+          return params;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams, urlSearch],
+  );
+  useEffect(() => {
+    const timer = window.setTimeout(() => applySearch(searchText), ADMIN_PRODUCTS_SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [searchText, applySearch]);
+  // Back/forward in the browser changes ?q=: show that text in the box.
+  useEffect(() => {
+    setSearchText((current) => (current.trim() === (urlSearch ?? "") ? current : urlSearch ?? ""));
+  }, [urlSearch]);
+
+  // Only the answer to the latest request is shown (fast typing can send several).
+  const latestRequest = useRef(0);
+
   const fetchProducts = useCallback(
-    (pageNum: number, size: number) => {
+    (pageNum: number, size: number, search: string | undefined) => {
+      const requestId = ++latestRequest.current;
       setLoading(true);
       adminProductsApi
         .getAll({
           Page: String(pageNum),
           PageSize: String(size),
+          ...(search ? { Search: search } : {}),
         })
         .then((res) => {
+          if (requestId !== latestRequest.current) return;
           setProducts(res.items ?? []);
           setTotal(res.total ?? 0);
           const resolvedPage = res.page ?? pageNum;
@@ -88,18 +127,21 @@ const AdminProductsListPage: React.FC = () => {
           }
         })
         .catch(() => {
+          if (requestId !== latestRequest.current) return;
           setProducts([]);
           setTotal(0);
           void message.error(t("admin.loadListFailed"));
         })
-        .finally(() => setLoading(false));
+        .finally(() => {
+          if (requestId === latestRequest.current) setLoading(false);
+        });
     },
     [message, setSearchParams, t, urlPage, urlPageSize],
   );
 
   useEffect(() => {
-    fetchProducts(urlPage, urlPageSize);
-  }, [fetchProducts, urlPage, urlPageSize]);
+    fetchProducts(urlPage, urlPageSize, urlSearch);
+  }, [fetchProducts, urlPage, urlPageSize, urlSearch]);
 
   const handleTableChange = (pagination: { current?: number; pageSize?: number }) => {
     const nextPage = pagination.current ?? 1;
@@ -118,7 +160,7 @@ const AdminProductsListPage: React.FC = () => {
     try {
       await adminProductsApi.delete(id);
       void message.success(t("admin.deleteSuccess"));
-      fetchProducts(urlPage, urlPageSize);
+      fetchProducts(urlPage, urlPageSize, urlSearch);
     } catch {
       void message.error(t("admin.deleteFailed"));
     }
@@ -262,11 +304,31 @@ const AdminProductsListPage: React.FC = () => {
           {t("admin.addProduct")}
         </Button>
       </Flex>
+      <Input.Search
+        className={styles.search}
+        placeholder={t("admin.searchProductsPlaceholder")}
+        value={searchText}
+        onChange={(e) => setSearchText(e.target.value)}
+        onSearch={(value) => {
+          setSearchText(value);
+          applySearch(value);
+        }}
+        maxLength={ADMIN_PRODUCTS_SEARCH_MAX_LENGTH}
+        allowClear
+        enterButton
+        size="large"
+        aria-label={t("admin.searchProductsPlaceholder")}
+      />
       <Table<ProductCardAdmin>
         dataSource={products}
         columns={columns}
         rowKey="id"
         loading={loading}
+        locale={
+          urlSearch
+            ? { emptyText: t("admin.noSearchResults", { query: urlSearch }) }
+            : undefined
+        }
         scroll={{ x: 900 }}
         pagination={{
           current: urlPage,

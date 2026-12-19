@@ -5,6 +5,9 @@ export const ADMIN_PRODUCTS_PAGE_SIZE_PARAM = "pageSize";
 /** On product view/edit/new URLs: where to return on the admin products list */
 export const ADMIN_PRODUCT_LIST_PAGE_PARAM = "listPage";
 export const ADMIN_PRODUCT_LIST_PAGE_SIZE_PARAM = "listPageSize";
+/** Search text on the admin products list, and its copy on view/edit URLs for the way back */
+export const ADMIN_PRODUCTS_SEARCH_PARAM = "q";
+export const ADMIN_PRODUCT_LIST_SEARCH_PARAM = "listQ";
 
 const parsePositiveIntParam = (raw: string | null, fallback: number): number => {
   if (raw == null || raw === "") return fallback;
@@ -15,7 +18,11 @@ const parsePositiveIntParam = (raw: string | null, fallback: number): number => 
 export type AdminProductListPagination = {
   page: number;
   pageSize: number;
+  /** Text in the search box, if any */
+  search?: string;
 };
+
+const searchParamValue = (raw: string | null): string | undefined => raw?.trim() || undefined;
 
 export const parseAdminProductsListQuery = (params: URLSearchParams): AdminProductListPagination => ({
   page: parsePositiveIntParam(params.get(ADMIN_PRODUCTS_PAGE_PARAM), 1),
@@ -23,6 +30,7 @@ export const parseAdminProductsListQuery = (params: URLSearchParams): AdminProdu
     params.get(ADMIN_PRODUCTS_PAGE_SIZE_PARAM),
     DEFAULT_ADMIN_PRODUCTS_PAGE_SIZE,
   ),
+  search: searchParamValue(params.get(ADMIN_PRODUCTS_SEARCH_PARAM)),
 });
 
 /** Reads list return params from product view/edit/new URLs */
@@ -31,10 +39,12 @@ export const parseAdminProductListReturnQuery = (
 ): AdminProductListPagination | null => {
   const lp = params.get(ADMIN_PRODUCT_LIST_PAGE_PARAM);
   const ls = params.get(ADMIN_PRODUCT_LIST_PAGE_SIZE_PARAM);
-  if (lp == null && ls == null) return null;
+  const lq = params.get(ADMIN_PRODUCT_LIST_SEARCH_PARAM);
+  if (lp == null && ls == null && lq == null) return null;
   return {
     page: parsePositiveIntParam(lp, 1),
     pageSize: parsePositiveIntParam(ls, DEFAULT_ADMIN_PRODUCTS_PAGE_SIZE),
+    search: searchParamValue(lq),
   };
 };
 
@@ -46,6 +56,8 @@ const appendAdminProductListReturnQuery = (
   const sp = new URLSearchParams(existingQuery);
   sp.set(ADMIN_PRODUCT_LIST_PAGE_PARAM, String(list.page));
   sp.set(ADMIN_PRODUCT_LIST_PAGE_SIZE_PARAM, String(list.pageSize));
+  if (list.search) sp.set(ADMIN_PRODUCT_LIST_SEARCH_PARAM, list.search);
+  else sp.delete(ADMIN_PRODUCT_LIST_SEARCH_PARAM);
   return `${path}?${sp.toString()}`;
 };
 
@@ -95,8 +107,13 @@ export const ROUTES = {
   ADMIN_SALE_NEW: "/admin/sales/new",
 } as const;
 
-export const buildAdminProductsListPath = (page: number, pageSize: number): string => {
+export const buildAdminProductsListPath = (
+  page: number,
+  pageSize: number,
+  search?: string,
+): string => {
   const p = new URLSearchParams();
+  if (search?.trim()) p.set(ADMIN_PRODUCTS_SEARCH_PARAM, search.trim());
   if (page > 1) p.set(ADMIN_PRODUCTS_PAGE_PARAM, String(page));
   if (pageSize !== DEFAULT_ADMIN_PRODUCTS_PAGE_SIZE) {
     p.set(ADMIN_PRODUCTS_PAGE_SIZE_PARAM, String(pageSize));

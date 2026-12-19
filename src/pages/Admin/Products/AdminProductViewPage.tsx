@@ -60,6 +60,7 @@ const AdminProductViewPage: React.FC = () => {
       ? buildAdminProductsListPath(
           listReturnPagination.page,
           listReturnPagination.pageSize,
+          listReturnPagination.search,
         )
       : ROUTES.ADMIN_PRODUCTS;
   const [product, setProduct] = useState<ProductDetailsPublic | null>(null);
