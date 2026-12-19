@@ -119,7 +119,7 @@
   },
   "product": {
     "notFound": "Ապրանքը չի գտնվել։",
-    "outOfStock": "Պահեստում չկա",
+    "outOfStock": "Առկա չէ",
     "available": "Առկա",
     "createdInYerevan": "Կերտված Երևանում",
     "quantity": "Քանակ",
