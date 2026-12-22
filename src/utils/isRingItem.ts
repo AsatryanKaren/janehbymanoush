@@ -8,13 +8,22 @@ const hasRingToken = (lower: string): boolean =>
   /(^|[\s_-])rings?($|[\s_-])/.test(lower);
 
 /**
- * Returns true if categoryName indicates a ring. Use for product page.
+ * Midi (phalanx) rings have an open band and are sold without a size.
+ * Matches "Midi ring" / "midi-rings", "Ֆալանգ", "Фаланговое кольцо".
+ */
+const MIDI_RING_PATTERN = /(^|[\s_-])midi[\s_-]*rings?($|[\s_-])|ֆալանգ|фаланг/;
+
+const isMidiRingLabel = (label: string | null | undefined): boolean =>
+  MIDI_RING_PATTERN.test((label ?? "").trim().toLowerCase());
+
+/**
+ * Returns true if categoryName indicates a sized ring (midi rings excluded).
  */
 export const isRingCategoryName = (
   categoryName: string | null | undefined,
 ): boolean => {
   const name = (categoryName ?? "").trim();
-  if (name === "") return false;
+  if (name === "" || isMidiRingLabel(name)) return false;
   if (name === RING_CATEGORY_NAME || name === "մատանի") return true;
   return hasRingToken(name.toLowerCase());
 };
@@ -28,11 +37,20 @@ type CategoryFieldsForRing = {
 };
 
 /**
- * Product / list item: ring category from slug or any localized category label.
+ * Product / list item: sized ring, from the category slug or any localized label.
+ * One midi label is enough to exclude it, whatever the other labels say.
  */
 export const isRingCategoryFromProduct = (
   product: CategoryFieldsForRing,
 ): boolean => {
+  const labels = [
+    product.category,
+    product.categoryName,
+    product.categoryNameHy,
+    product.categoryNameEn,
+    product.categoryNameRu,
+  ];
+  if (labels.some(isMidiRingLabel)) return false;
   if (isRingCategoryName(product.categoryName)) return true;
   if (isRingCategoryName(product.categoryNameHy)) return true;
   if (isRingCategoryName(product.categoryNameEn)) return true;
@@ -48,7 +66,7 @@ export const isRingCategoryFromProduct = (
 };
 
 /**
- * Returns true if the cart item is a ring. Checks both categoryName and category
+ * Returns true if the cart item is a sized ring. Checks both categoryName and category
  * (API may send either, e.g. categoryName "Մատանի" or category "rings").
  */
 export const isRingItem = (item: CartItem): boolean =>
